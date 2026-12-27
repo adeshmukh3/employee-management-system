@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<h1>Attendance</h1>
+{% if g.user.role == 'admin' %}
+  <form method="post" action="{{ url_for('mark_attendance') }}" class="card row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="employee_id" required>
+      <option value="">Select employee</option>
+      {% for s in staff %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <input type="date" name="work_date" value="{{ today }}" max="{{ today }}" required>
+    <select name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select>
+    <button>Mark</button>
+  </form>
+{% endif %}
+<form method="get" class="row">
+  <input type="month" name="month" value="{{ month }}">
+  <button>Show</button>
+</form>
+<div class="card table-wrap">
+  <table>
+    <tr><th>Date</th><th>Employee</th><th>Status</th><th>Check in</th><th>Check out</th></tr>
+    {% for r in records %}
+      <tr><td>{{ r.work_date }}</td><td>{{ r.name }}</td><td><span class="badge {{ r.status|replace(' ', '-') }}">{{ r.status }}</span></td>
+          <td>{{ r.check_in or '-' }}</td><td>{{ r.check_out or '-' }}</td></tr>
+    {% else %}
+      <tr><td colspan="5">No records for this month.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

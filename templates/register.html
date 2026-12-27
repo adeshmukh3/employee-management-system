@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Employee Registration</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name <input name="name" value="{{ data.name }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ data.email }}" required></label>
+    <label>Phone <input name="phone" value="{{ data.phone }}"></label>
+    <label>Department <input name="department" value="{{ data.department }}"></label>
+    <label>Designation <input name="designation" value="{{ data.designation }}"></label>
+    <label>Password (min 8 characters) <input type="password" name="password" minlength="8" required></label>
+    <label>Confirm password <input type="password" name="confirm_password" minlength="8" required></label>
+    <label class="check"><input type="checkbox" class="show-password"> Show password</label>
+    <button>Register</button>
+  </form>
+</section>
+{% endblock %}

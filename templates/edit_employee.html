@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Edit{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Update Details</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name <input name="name" value="{{ data.name }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ data.email }}" required></label>
+    <label>Phone <input name="phone" value="{{ data.phone }}"></label>
+    {% set locked = g.user.role != 'admin' %}
+    <label>Department <input name="department" value="{{ data.department }}" {{ 'disabled' if locked }}></label>
+    <label>Designation <input name="designation" value="{{ data.designation }}" {{ 'disabled' if locked }}></label>
+    {% if g.user.role == 'admin' and employee.role == 'employee' %}
+      <label class="check"><input type="checkbox" name="is_active" {{ 'checked' if data.is_active }}> Account active</label>
+    {% endif %}
+    <button>Save changes</button>
+  </form>
+</section>
+{% endblock %}

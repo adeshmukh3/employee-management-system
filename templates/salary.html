@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Salary{% endblock %}
+{% block content %}
+<h1>Salary Records</h1>
+{% if g.user.role == 'admin' %}
+  <form method="post" class="card row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="employee_id" required>
+      <option value="">Select employee</option>
+      {% for s in staff %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    <input type="month" name="month" required>
+    <input type="number" name="basic" min="0" placeholder="Basic (₹)" required>
+    <input type="number" name="allowances" min="0" placeholder="Allowances (₹)" value="0" required>
+    <input type="number" name="deductions" min="0" placeholder="Deductions (₹)" value="0" required>
+    <button>Save</button>
+  </form>
+{% endif %}
+<div class="card table-wrap">
+  <table>
+    <tr><th>Month</th><th>Employee</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net salary</th></tr>
+    {% for r in records %}
+      <tr><td>{{ r.month }}</td><td>{{ r.name }}</td><td>₹{{ r.basic }}</td>
+          <td>₹{{ r.allowances }}</td><td>₹{{ r.deductions }}</td><td><b>₹{{ r.net }}</b></td></tr>
+    {% else %}
+      <tr><td colspan="6">No salary records yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

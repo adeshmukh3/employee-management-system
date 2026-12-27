@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<h1>Employee Records</h1>
+<form method="get" class="row">
+  <input id="live" name="q" value="{{ query }}" placeholder="Search name, email, department...">
+  <button>Search</button>
+</form>
+<div class="card table-wrap">
+  <table class="searchable">
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Designation</th><th>Status</th><th></th></tr>
+    {% for e in employees %}
+      <tr>
+        <td>{{ e.id }}</td><td><em class="avatar">{{ e.name[0]|upper }}</em>{{ e.name }}</td><td>{{ e.email }}</td>
+        <td>{{ e.department }}</td><td>{{ e.designation }}</td>
+        <td><span class="badge {{ 'Present' if e.is_active else 'Absent' }}">{{ 'Active' if e.is_active else 'Inactive' }}</span></td>
+        <td><a href="{{ url_for('edit_employee', employee_id=e.id) }}">Edit</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">No employees found.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="hero">
+  <div><h1><span id="greeting">Welcome</span>, {{ g.user.name }} 👋</h1><p id="today"></p></div>
+  <div id="clock"></div>
+</header>
+{% if g.user.role == 'admin' %}
+  <div class="grid">
+    <div class="card stat">👥<span data-count="{{ stats.total }}">{{ stats.total }}</span>Active employees</div>
+    <div class="card stat">✅<span data-count="{{ stats.present }}">{{ stats.present }}</span>Present today</div>
+    <div class="card stat">
+      <div class="ring" style="--p: {{ (100 * stats.present / stats.total)|round|int if stats.total else 0 }}">
+        <b>{{ (100 * stats.present / stats.total)|round|int if stats.total else 0 }}%</b>
+      </div>Attendance rate
+    </div>
+  </div>
+  <section class="card">
+    <h2>Employees by department</h2>
+    {% for d in departments %}
+      <div class="bar"><span>{{ d.name }}</span>
+        <div><i style="width: {{ 100 * d.total / stats.total }}%"></i></div><b>{{ d.total }}</b></div>
+    {% else %}<p>No employees yet.</p>{% endfor %}
+  </section>
+{% else %}
+  <section class="card">
+    <h2>Today's attendance</h2>
+    {% if not today_record %}
+      <form method="post" action="{{ url_for('check_in') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="big">🟢 Check in</button>
+      </form>
+    {% else %}
+      <p><span class="badge {{ today_record.status|replace(' ', '-') }}">{{ today_record.status }}</span>
+         In: {{ today_record.check_in or '-' }} | Out: {{ today_record.check_out or '-' }}</p>
+      {% if today_record.check_in and not today_record.check_out %}
+        <form method="post" action="{{ url_for('check_out') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="big">🔴 Check out</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+  <h2>This month</h2>
+  <div class="grid">
+    {% for s in statuses %}
+      <div class="card stat"><span data-count="{{ summary.get(s, 0) }}">{{ summary.get(s, 0) }}</span>{{ s }}</div>
+    {% endfor %}
+  </div>
+  <section class="card">
+    <h2>My record</h2>
+    <p>Email: {{ g.user.email }}<br>Phone: {{ g.user.phone or '-' }}<br>
+       Department: {{ g.user.department or '-' }}<br>Designation: {{ g.user.designation or '-' }}</p>
+    <a href="{{ url_for('edit_employee', employee_id=g.user.id) }}">Edit my details</a>
+  </section>
+{% endif %}
+{% endblock %}
